@@ -1,1 +1,98 @@
+# Ameer Ortiz
+# IT 140 Project Two - Operation Renegade
+
+
+def show_instructions():
+    """Display the game objective and available commands."""
+    print('Operation Renegade')
+    print('Rescue the captured intelligence officer from the enemy facility.')
+    print('Collect all six items before encountering General Motors.')
+    print('Move commands: go north, go south, go east, go west')
+    print('Collect items: get <item name>')
+
+
+def show_status(current_room, inventory, rooms):
+    """Display the current room, inventory, and available item."""
+    print('\n----------------------')
+    print(f'You are in the {current_room}')
+    print(f'Inventory: {inventory}')
+    if 'item' in rooms[current_room]:
+        print(f"You see a {rooms[current_room]['item']}")
+    print('----------------------')
+
+
+def main():
+    """Run the game until the player wins or loses."""
+    # Room connections and items from the Project One storyboard.
+    rooms = {
+        'Entry Point': {'north': 'Medical Bay', 'east': 'Radio Room',
+                        'south': 'Supply Depot'},
+        'Medical Bay': {'east': 'Armory', 'south': 'Entry Point',
+                        'item': 'First Aid Kit'},
+        'Armory': {'west': 'Medical Bay', 'south': 'Radio Room',
+                   'east': 'Command Center', 'item': 'Armor Vest'},
+        'Radio Room': {'west': 'Entry Point', 'north': 'Armory',
+                       'east': 'Security Office', 'south': 'Intelligence Office',
+                       'item': 'Radio'},
+        'Security Office': {'west': 'Radio Room', 'north': 'Command Center',
+                            'item': 'Security Keycard'},
+        'Supply Depot': {'north': 'Entry Point', 'east': 'Intelligence Office',
+                         'item': 'Field Rations'},
+        'Intelligence Office': {'west': 'Supply Depot', 'north': 'Radio Room',
+                                'item': 'Rescue Plans'},
+        'Command Center': {'west': 'Armory', 'south': 'Security Office'}
+    }
+
+    current_room = 'Entry Point'
+    inventory = []
+    required_items = 6
+    villain_room = 'Command Center'
+    show_instructions()
+
+    while True:
+        # Entering the villain's room ends the game.
+        if current_room == villain_room:
+            print(f'\nYou are in the {current_room}.')
+            if len(inventory) == required_items:
+                print('Mission accomplished! You defeated General Motors')
+                print('and rescued the captured intelligence officer!')
+            else:
+                print('General Motors captured you. Mission failed! GAME OVER!')
+            break
+
+        show_status(current_room, inventory, rooms)
+        command = input('Enter your move: ').strip().lower().split(maxsplit=1)
+
+        # Validate the command before accessing its arguments.
+        if len(command) != 2:
+            print('Invalid command. Use go <direction> or get <item name>.')
+            continue
+
+        action, target = command
+        target = ' '.join(target.split())
+
+        if action == 'go':
+            # Only cardinal directions and existing room connections are valid.
+            if target in ('north', 'south', 'east', 'west') and target in rooms[current_room]:
+                current_room = rooms[current_room][target]
+            else:
+                print('You cannot go that way!')
+        elif action == 'get':
+            item = rooms[current_room].get('item')
+            if target in [collected.lower() for collected in inventory]:
+                print('You already have that item.')
+            elif item and target == item.lower():
+                inventory.append(item)
+                del rooms[current_room]['item']
+                print(f'{item} added to your inventory!')
+            else:
+                print('That item is not available in this room.')
+        else:
+            print('Invalid command. Use go <direction> or get <item name>.')
+
+    print('Thanks for playing Operation Renegade!')
+
+
+if __name__ == '__main__':
+    main()
 
